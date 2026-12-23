@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pastel Chess</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>Pastel Chess</h1>
+<div id="st"></div>
+<div class="cap" id="ct"></div>
+<div id="bd"></div>
+<div class="cap" id="cb"></div>
+<div id="pr"></div>
+<div id="dp"><span id="dt"></span><button id="da">Accept</button><button id="dn">Decline</button></div>
+<div id="ap">
+  <div>Copy this to ChatGPT or Gemini, then paste its reply below.</div>
+  <textarea id="pt" readonly rows="4"></textarea>
+  <div class="row"><button id="cpb">Copy prompt</button></div>
+  <div class="row"><input type="text" id="pm" placeholder="Paste its move or reply"><button id="pmb">Play move</button></div>
+  <div id="pe"></div>
+</div>
+<div id="ctl">
+  <button id="nb">New game</button><button id="rs">Resign</button><button id="dw">Draw</button>
+  <button id="ub">Undo</button><button id="fb">Flip board</button>
+  <label>Opponent
+    <select id="md">
+      <option value="friend">Friend (this device)</option>
+      <option value="bot">Basic bot</option>
+      <option value="claude">Claude (only inside claude.ai)</option>
+      <option value="paste">ChatGPT or Gemini (copy/paste)</option>
+      <option value="external">External app (JavaScript API)</option>
+    </select>
+  </label>
+  <label>You play <select id="sd"><option value="w">White</option><option value="b">Black</option></select></label>
+</div>
+<div id="ex">
+  <button id="cf">Copy FEN</button><button id="cg">Copy PGN</button><button id="dg">Download PGN</button>
+  <output id="xs"></output>
+</div>
+<div id="mv">No moves yet.</div>
+<div id="rb">
+  <div id="rl"></div>
+  <div class="row"><input type="text" id="ri" placeholder="Roast Claude…"><button id="rsend">Send</button></div>
+</div>
+<script src="chess-engine.js"></script>
+<script src="app.js"></script>
+<script src="chess-api.js"></script>
+</body>
+</html>
