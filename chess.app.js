@@ -303,7 +303,13 @@ saveGame();
   $('ri').addEventListener('keydown', e => { if (e.key === 'Enter') roast(); });
   if (!hasClaude()) $('md').querySelector('option[value="claude"]').disabled = true;
 
-  window.ChessApp = {game, playMove, headers, render};
+  window.ChessApp = {
+  game,
+  playMove,
+  headers,
+  render,
+  isExternalTurn: () => ui.mode === 'external' && aiTurn()
+};
   if (restoreGame()) {
   render();
   botMove();
