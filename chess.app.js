@@ -26,15 +26,16 @@
         moves: game.ucis.slice(),
         end: game.end
       }));
-    } catch (e) {
-      console.warn('Could not save chess game:', e);
+        } catch (e) {
+      console.warn('Save could not be restored:', e);
+      try {
+        localStorage.removeItem(SAVE_KEY);
+      } catch (_) {
+        // Storage is unavailable.
+      }
+      return false;
     }
   }
-
-  function restoreGame() {
-    try {
-      const raw = localStorage.getItem(SAVE_KEY);
-      if (!raw) return false;
 
       const data = JSON.parse(raw);
       const modes = ['friend', 'bot', 'claude', 'paste', 'external'];
