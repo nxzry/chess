@@ -13,6 +13,7 @@
   const aiTurn = () => ui.mode !== 'friend' && game.S.t === ui.bc;
   const over = () => game.status().over;
 
+ 
   // ---------- autosave ----------
   const SAVE_KEY = 'pastelChessSaveV1';
 
@@ -26,16 +27,15 @@
         moves: game.ucis.slice(),
         end: game.end
       }));
-        } catch (e) {
-      console.warn('Save could not be restored:', e);
-      try {
-        localStorage.removeItem(SAVE_KEY);
-      } catch (_) {
-        // Storage is unavailable.
-      }
-      return false;
+    } catch (e) {
+      console.warn('Could not save chess game:', e);
     }
   }
+
+  function restoreGame() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return false;
 
       const data = JSON.parse(raw);
       const modes = ['friend', 'bot', 'claude', 'paste', 'external'];
@@ -64,7 +64,6 @@
 
       game.reset();
 
-      // Replay every move using the legal chess engine.
       for (const uci of data.moves) {
         const move = E.findUCI(game.S, uci);
         if (move.error) throw new Error('Invalid saved move: ' + uci);
@@ -80,14 +79,15 @@
 
       return true;
     } catch (e) {
-  console.warn('Save could not be restored:', e);
-  try {
-    localStorage.removeItem(SAVE_KEY);
-  } catch (_) {
-    // Storage is unavailable.
+      console.warn('Save could not be restored:', e);
+      try {
+        localStorage.removeItem(SAVE_KEY);
+      } catch (_) {
+        // Storage is unavailable.
+      }
+      return false;
+    }
   }
-  return false;
-}
 
   const glyph = (p, x = '') => `<span class="pc ${p[0]} ${x}">${GLYPH[p[1]]}\uFE0E</span>`;
 
