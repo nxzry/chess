@@ -12,6 +12,79 @@
   const name = c => (c === 'w' ? 'White' : 'Black');
   const aiTurn = () => ui.mode !== 'friend' && game.S.t === ui.bc;
   const over = () => game.status().over;
+
+  // ---------- autosave ----------
+  const SAVE_KEY = 'pastelChessSaveV1';
+
+  function saveGame() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify({
+        version: 1,
+        mode: ui.mode,
+        humanSide: $('sd').value,
+        flip: ui.flip,
+        moves: game.ucis.slice(),
+        end: game.end
+      }));
+    } catch (e) {
+      console.warn('Could not save chess game:', e);
+    }
+  }
+
+  function restoreGame() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return false;
+
+      const data = JSON.parse(raw);
+      const modes = ['friend', 'bot', 'claude', 'paste', 'external'];
+
+      if (
+        data.version !== 1 ||
+        !modes.includes(data.mode) ||
+        !['w', 'b'].includes(data.humanSide) ||
+        !Array.isArray(data.moves) ||
+        data.moves.length > 1000
+      ) throw new Error('Invalid save');
+
+      $('md').value = data.mode;
+      $('sd').value = data.humanSide;
+
+      ui.mode = data.mode;
+      ui.bc = data.humanSide === 'w' ? 'b' : 'w';
+      ui.flip = !!data.flip;
+
+      Object.assign(ui, {
+        sel: null,
+        pending: null,
+        offer: false,
+        msg: ''
+      });
+
+      game.reset();
+
+      // Replay every move using the legal chess engine.
+      for (const uci of data.moves) {
+        const move = E.findUCI(game.S, uci);
+        if (move.error) throw new Error('Invalid saved move: ' + uci);
+        game.play(move.m, move.pro);
+      }
+
+      if (data.end?.type === 'resign' &&
+          ['w', 'b'].includes(data.end.loser)) {
+        game.resign(data.end.loser);
+      } else if (data.end?.type === 'draw') {
+        game.agreeDraw();
+      }
+
+      return true;
+    } catch (e) {
+      console.warn('Save could not be restored:', e);
+      localStorage.removeItem(SAVE_KEY);
+      return false;
+    }
+  }
+
   const glyph = (p, x = '') => `<span class="pc ${p[0]} ${x}">${GLYPH[p[1]]}\uFE0E</span>`;
 
   /* ---------- game flow ---------- */
@@ -207,6 +280,7 @@
     let mv = '';
     for (let i = 0; i < game.sans.length; i += 2) mv += `<span><b>${i / 2 + 1}.</b>${game.sans[i]}</span><span>${game.sans[i + 1] || ''}</span> `;
     $('mv').innerHTML = mv || 'No moves yet.'; $('mv').scrollTop = $('mv').scrollHeight;
+saveGame();
   }
 
   /* ---------- wiring ---------- */
@@ -227,5 +301,10 @@
   if (!hasClaude()) $('md').querySelector('option[value="claude"]').disabled = true;
 
   window.ChessApp = {game, playMove, headers, render};
+  if (restoreGame()) {
+  render();
+  botMove();
+} else {
   start();
+}
 })();
