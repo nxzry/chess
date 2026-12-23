@@ -79,11 +79,14 @@
 
       return true;
     } catch (e) {
-      console.warn('Save could not be restored:', e);
-      localStorage.removeItem(SAVE_KEY);
-      return false;
-    }
+  console.warn('Save could not be restored:', e);
+  try {
+    localStorage.removeItem(SAVE_KEY);
+  } catch (_) {
+    // Storage is unavailable.
   }
+  return false;
+}
 
   const glyph = (p, x = '') => `<span class="pc ${p[0]} ${x}">${GLYPH[p[1]]}\uFE0E</span>`;
 
