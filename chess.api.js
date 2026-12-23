@@ -46,15 +46,26 @@
       };
     },
     submitMove(uci) {
-      if (G.status().over) return fail('game-over');
-      const r = E.findUCI(G.S, uci);
-      if (r.error) return fail(r.error);
-      A.playMove(r.m, r.pro);
-      const last = api.getHistory().pop();
-      return {ok: true, uci: last.uci, san: last.san, fen: G.fen(), status: G.status()}; // confirmation
-    },
-    on: (evt, fn) => G.on(evt, fn)
+  if (G.status().over) return fail('game-over');
+
+  if (!A.isExternalTurn || !A.isExternalTurn()) {
+    return fail('not-external-turn');
+  }
+
+  const r = E.findUCI(G.S, uci);
+  if (r.error) return fail(r.error);
+
+  A.playMove(r.m, r.pro);
+  const last = api.getHistory().pop();
+
+  return {
+    ok: true,
+    uci: last.uci,
+    san: last.san,
+    fen: G.fen(),
+    status: G.status()
   };
+},
 
   ['move', 'end', 'reset', 'undo'].forEach(evt =>
     G.on(evt, detail => window.dispatchEvent(new CustomEvent('chess:' + evt, {detail}))));
